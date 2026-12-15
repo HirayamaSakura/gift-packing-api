@@ -58,19 +58,35 @@ theme_c/
 | gift_types | プレゼントの種類を管理 |
 | packing_records | 梱包履歴を管理 |
 
-### 各テーブルのカラム構成
+### users テーブル
 
-| テーブル名 | カラム名 | データ型 | 説明 |
+| カラム名 | データ型 | 制約 | 説明 |
 |---|---|---|---|
-| users | id | INT | ユーザーID（主キー） |
-| users | name | VARCHAR(100) | ユーザー名 |
-| users | total_packed | INT | 梱包総数 |
-| gift_types | id | INT | プレゼント種類ID（主キー） |
-| gift_types | name | VARCHAR(100) | プレゼント種類名 |
-| packing_records | id | INT | 梱包履歴ID（主キー） |
-| packing_records | user_id | INT | ユーザーID（外部キー） |
-| packing_records | gift_type_id | INT | プレゼント種類ID（外部キー） |
-| packing_records | packed_at | DATETIME | 梱包日時 |
+| id | INT | PRIMARY KEY, AUTO_INCREMENT | ユーザーID |
+| name | VARCHAR(100) | NOT NULL | ユーザー名 |
+| total_packed | INT | DEFAULT 0, NOT NULL | 梱包総数 |
+
+### gift_types テーブル
+
+| カラム名 | データ型 | 制約 | 説明 |
+|---|---|---|---|
+| id | INT | PRIMARY KEY, AUTO_INCREMENT | プレゼント種類ID |
+| name | VARCHAR(100) | UNIQUE, NOT NULL | プレゼントの種類名 |
+
+### packing_records テーブル
+
+| カラム名 | データ型 | 制約 | 説明 |
+|---|---|---|---|
+| id | INT | PRIMARY KEY, AUTO_INCREMENT | 梱包履歴ID |
+| user_id | INT | NOT NULL, FOREIGN KEY | 梱包したユーザーのID |
+| gift_type_id | INT | NOT NULL, FOREIGN KEY | 梱包したプレゼントの種類ID |
+| packed_at | DATETIME | NOT NULL, DEFAULT CURRENT_TIMESTAMP | 梱包日時 |
+
+**外部キー制約**
+
+- user_id：usersテーブルのidを参照する。
+- gift_type_id：gift_typesテーブルのidを参照する。
+- どちらもON DELETE RESTRICTを設定し、参照されているデータの削除を制限する。
 
 ### テーブル設計の工夫
 
@@ -191,17 +207,17 @@ user_id=1&gift_type_id=2
 
 1. XAMPPのコントロールパネルからApacheとMySQL（MariaDB）を起動します。
 2. ブラウザでphpMyAdmin（`http://localhost/phpmyadmin/`）を開きます。
-3. データベース `game_gift_db` を作成します。
-4. 作成した `game_gift_db` を選択します。
-5. 「インポート」タブを開きます。
-6. 「ファイルを選択」から `sql/game_gift.sql` を指定します。
-7. 画面下部の「インポート」または「実行」をクリックします。
-8. インポートが完了したら、以下の3つのテーブルが作成されていることを確認します。
+3. 作成した `game_gift_db` を選択します。
+4. 「インポート」タブを開きます。
+5. 「ファイルを選択」から `sql/game_gift.sql` を指定します。
+6. 画面下部の「インポート」または「実行」をクリックします。
+7. インポートが完了したら、以下の3つのテーブルが作成されていることを確認します。
    - `users`
    - `gift_types`
    - `packing_records`
 
 ※ 文字コードはUTF-8（utf8mb4）を使用します。
+※ このSQLファイルにはデータベースを削除・再作成する処理が含まれています。既存のデータがある場合は、インポート前にバックアップを取得してください。
 
 ### 3. ファイルの配置
 
@@ -231,6 +247,30 @@ POST APIはREST Clientなどを使用して確認します。
 ## 9. 動作確認結果
 
 以下のテストを実施し、正常に動作することを確認しました。
+
+### 9-1. プレゼント種類一覧取得API（GET）
+
+プレゼントの種類を取得するAPIです。
+
+正常にプレゼント種類の一覧がJSON形式で取得できることを確認しました。
+
+![プレゼント種類一覧APIの動作確認](images/get_gift_types.png)
+
+### 9-2. 梱包履歴一覧取得API（GET）
+
+ユーザーの梱包履歴を取得するAPIです。
+
+梱包履歴がJSON形式で正常に取得できることを確認しました。
+
+![梱包履歴一覧APIの動作確認](images/get_packing_history.png)
+
+### 9-3. 梱包完了API（POST）
+
+梱包完了時に、梱包履歴の登録とユーザーの梱包総数の更新を行うAPIです。
+
+正常な入力値を送信し、梱包が完了したことを確認しました。
+
+![梱包完了APIの動作確認](images/complete_packing.png)
 
 ### GET API
 
