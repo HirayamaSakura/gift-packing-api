@@ -1,0 +1,27 @@
+DROP DATABASE IF EXISTS game_gift_db;
+CREATE DATABASE game_gift_db;
+
+USE game_gift_db;
+
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    total_packed INT DEFAULT 0 NOT NULL
+);
+
+CREATE TABLE gift_types(
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
+
+CREATE TABLE packing_records(
+id INT PRIMARY KEY AUTO_INCREMENT,
+user_id INT NOT NULL,
+gift_type_id INT NOT NULL,
+packed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+FOREIGN KEY (user_id) REFERENCES users(id)
+ ON DELETE RESTRICT,
+ FOREIGN KEY (gift_type_id) REFERENCES gift_types(id)
+ ON DELETE RESTRICT
+);
