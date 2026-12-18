@@ -39,8 +39,7 @@ theme_c/
 │   ├── db_connect.php
 │   ├── get_gift_types.php
 │   ├── get_packing_history.php
-│   ├── complete_packing.php
-│   └── test_post.html
+│   └── complete_packing.php
 ├── sql/
 │   └── game_gift.sql
 └── test_complete_packing.http
@@ -51,6 +50,8 @@ theme_c/
 ## 5. データベース設計
 
 データベース名：`game_gift_db`
+
+![テーブル関連図（ER図）](images/er_diagram.png)
 
 | テーブル名 | 役割 |
 |---|---|
@@ -325,3 +326,24 @@ POST APIはREST Clientなどを使用して確認します。
 AIが提示したコードや解決方法をそのまま使用するのではなく、内容を確認しながら実装・修正を行いました。
 
 開発を通して、PHP、MariaDB、PDO、APIの仕組みについて理解を深めることを意識しました。
+
+## 11. コードレビューを踏まえたアップデート・改善履歴
+
+初版実装後、実務（本番運用）レベルの堅牢性・保守性を目指して以下のリファクタリングを実施しました。
+
+### v1.1（2026/12/18）：実務レベルのAPI設計・排他制御への改善
+
+**トランザクションと排他制御の強化**
+- **課題**：同時リクエストが集中した際、梱包総数（`total_packed`）の更新に不整合が生じるリスクがあった。
+- **改善**：ユーザー検証クエリに `FOR UPDATE` による行ロックを追加し、`db_connect.php` で `PDO::ATTR_EMULATE_PREPARES => false` を明示設定して安全性と整合性を強化。
+
+**API仕様・レスポンス品質の統一**
+- **課題**：更新系API（`complete_packing.php`）にHTTPメソッド制限がなく、またレスポンスの日本語がUnicodeエスケープ（`\uXXXX`）で出力されていた。
+- **改善**：`POST` 以外のリクエストを HTTP 405 で拒否する制御を追加し、全APIの `json_encode()` に `JSON_UNESCAPED_UNICODE` を統一。GET系APIにも `try-catch` による例外処理を追加。
+
+**コードの可読性向上（ガード節の導入）**
+- **課題**：バリデーション処理の `if-else` が深くネストしており、処理全体の見通しが悪くなっていた。
+- **改善**：異常系を早期リターン（`exit`）で弾くガード節スタイルに書き換え、インデントをフラットに整理。
+
+**SQL定義と検証環境の整備**
+- **改善**：`game_gift.sql` に `utf8mb4` の文字コード指定と動作確認用の初期データ（`INSERT` 文）を追加し、環境構築後すぐにテストできる状態に整備。
