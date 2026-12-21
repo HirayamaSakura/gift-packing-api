@@ -1,9 +1,9 @@
-DROP DATABASE IF EXISTS game_gift_db_test;
-CREATE DATABASE game_gift_db_test
+DROP DATABASE IF EXISTS game_gift_db;
+CREATE DATABASE game_gift_db
 CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
-USE game_gift_db_test;
+USE game_gift_db;
 
 CREATE TABLE users (
     id INT PRIMARY KEY AUTO_INCREMENT,
